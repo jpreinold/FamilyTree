@@ -1,6 +1,5 @@
 import clsx from 'clsx';
 import { useMemo } from 'react';
-import RelationshipExplorer from '@/components/explorer/RelationshipExplorer';
 import { useFamilyTreeSnapshot } from '@/state';
 
 const InfoRow = ({ label, value }: { label: string; value?: string | null }) => (
@@ -55,7 +54,6 @@ const PanelContent = () => {
             )}
           </div>
         )}
-        <RelationshipExplorer />
       </div>
     </>
   );

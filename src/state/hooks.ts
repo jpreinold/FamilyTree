@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import type { PersonId } from '@/types';
+import { computeKinshipMap } from './relations';
 import { useFamilyTreeStore } from './store';
 
 export const useFamilyTreeSnapshot = () => useFamilyTreeStore((state) => state.snapshot);
@@ -21,5 +23,24 @@ export const useUndoRedo = () => {
     }),
     [canUndo, canRedo, undo, redo]
   );
+};
+
+export const useKinshipMap = () => {
+  const snapshot = useFamilyTreeStore((state) => state.snapshot);
+
+  return useMemo(
+    () => computeKinshipMap(snapshot, snapshot.focusPersonId),
+    [snapshot]
+  );
+};
+
+export const useKinshipInfo = (personId: PersonId | null | undefined) => {
+  const kinshipMap = useKinshipMap();
+
+  if (!personId) {
+    return undefined;
+  }
+
+  return kinshipMap[personId];
 };
 

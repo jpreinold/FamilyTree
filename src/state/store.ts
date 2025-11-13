@@ -14,6 +14,7 @@ import {
   FAMILY_TREE_STORAGE_KEY,
   type StorageListener,
 } from '@/storage/localStorageAdapter';
+import { willCreateCycle } from './relations';
 
 export interface FamilyTreeState {
   snapshot: FamilyTreeSnapshot;
@@ -54,21 +55,57 @@ const createEmptySnapshot = (): FamilyTreeSnapshot => ({
   version: 1,
 });
 
-const cloneSnapshot = (snapshot: FamilyTreeSnapshot): FamilyTreeSnapshot => ({
-  people: Object.fromEntries(
-    Object.entries(snapshot.people).map(([id, person]) => [
-      id,
-      {
-        ...person,
-        givenNames: person.givenNames ? [...person.givenNames] : undefined,
-        lifeEvents: { ...person.lifeEvents },
-      },
-    ])
-  ),
-  relationships: snapshot.relationships.map((edge) => ({ ...edge })),
-  focusPersonId: snapshot.focusPersonId,
-  version: snapshot.version,
-});
+type SnapshotLike = Partial<FamilyTreeSnapshot> | null | undefined;
+
+const ensureSnapshotShape = (snapshot: SnapshotLike): FamilyTreeSnapshot => {
+  if (!snapshot || typeof snapshot !== 'object') {
+    return createEmptySnapshot();
+  }
+
+  const people =
+    snapshot.people && typeof snapshot.people === 'object'
+      ? (snapshot.people as Record<PersonId, PersonRecord>)
+      : {};
+
+  const relationships = Array.isArray(snapshot.relationships)
+    ? (snapshot.relationships as RelationshipEdge[])
+    : [];
+
+  let focusPersonId: PersonId | null = null;
+  if (snapshot.focusPersonId && typeof snapshot.focusPersonId === 'string') {
+    focusPersonId =
+      snapshot.focusPersonId in people ? (snapshot.focusPersonId as PersonId) : null;
+  }
+
+  const version = typeof snapshot.version === 'number' ? snapshot.version : 1;
+
+  return {
+    people,
+    relationships,
+    focusPersonId,
+    version,
+  };
+};
+
+const cloneSnapshot = (snapshot: SnapshotLike): FamilyTreeSnapshot => {
+  const safeSnapshot = ensureSnapshotShape(snapshot);
+
+  return {
+    people: Object.fromEntries(
+      Object.entries(safeSnapshot.people).map(([id, person]) => [
+        id,
+        {
+          ...person,
+          givenNames: person.givenNames ? [...person.givenNames] : undefined,
+          lifeEvents: { ...person.lifeEvents },
+        },
+      ])
+    ) as Record<PersonId, PersonRecord>,
+    relationships: safeSnapshot.relationships.map((edge) => ({ ...edge })),
+    focusPersonId: safeSnapshot.focusPersonId,
+    version: safeSnapshot.version,
+  };
+};
 
 const createPersonRecord = (draft: PersonDraft, id: PersonId): PersonRecord => {
   const timestamp = Date.now();
@@ -104,7 +141,7 @@ const pushHistory = (state: FamilyTreeState) => {
   state.future = [];
 };
 
-const persistedSnapshot = storageAdapter.load() ?? createEmptySnapshot();
+const persistedSnapshot = cloneSnapshot(storageAdapter.load());
 
 export const useFamilyTreeStore = create<FamilyTreeStore>()(
   subscribeWithSelector(
@@ -183,6 +220,10 @@ export const useFamilyTreeStore = create<FamilyTreeStore>()(
     linkRelationship: (sourceId, targetId, kind, options) => {
       const { snapshot } = get();
       if (!snapshot.people[sourceId] || !snapshot.people[targetId]) {
+        return null;
+      }
+
+      if (willCreateCycle(snapshot, { sourceId, targetId, kind })) {
         return null;
       }
 

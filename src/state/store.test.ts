@@ -35,6 +35,22 @@ describe('family tree store', () => {
     expect(useFamilyTreeStore.getState().snapshot.relationships).toHaveLength(1);
   });
 
+  it('prevents ancestry cycles when linking relationships', () => {
+    const store = useFamilyTreeStore.getState();
+    const ancestorId = store.addPerson({ preferredName: 'Ancestor' });
+    const descendantId = store.addPerson({ preferredName: 'Descendant' });
+
+    expect(store.linkRelationship(ancestorId, descendantId, 'parent')).toBeTruthy();
+
+    // Attempt to make the descendant a parent of their own ancestor should fail.
+    expect(store.linkRelationship(descendantId, ancestorId, 'parent')).toBeNull();
+
+    const relationships = useFamilyTreeStore.getState().snapshot.relationships;
+    expect(relationships).toHaveLength(1);
+    expect(relationships[0]?.sourceId).toBe(ancestorId);
+    expect(relationships[0]?.targetId).toBe(descendantId);
+  });
+
   it('persists snapshot to localStorage automatically', () => {
     const { addPerson } = useFamilyTreeStore.getState();
     addPerson({ preferredName: 'Persisted Person' });
