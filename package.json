@@ -1,5 +1,5 @@
 {
-  "name": "family-tree-client",
+  "name": "family-tree-explorer",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -13,6 +13,7 @@
     "test:ci": "vitest run --reporter=basic --coverage"
   },
   "dependencies": {
+    "clsx": "^2.1.1",
     "immer": "^10.2.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

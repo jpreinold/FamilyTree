@@ -8,6 +8,7 @@ Offline-first Progressive Web App for building, exploring, and understanding fam
 - Local storage persistence with undo/redo history, tab-to-tab sync hooks, and modular storage adapter.
 - Zustand state layer with Immer mutations for people, relationships, and focus management.
 - Responsive layout with Tailwind CSS, zoomable canvas placeholder, sidebar builder, and detail panel.
+- Mobile edge tabs with animated slide-in overlays for builder and relationship insights.
 - Person form with autosuggest, relationship linking scaffolding, and interactive person cards.
 - Relationship explorer stub to preview future kinship insights.
 - Vitest + Testing Library setup with sample store tests and non-watch `npm test`.

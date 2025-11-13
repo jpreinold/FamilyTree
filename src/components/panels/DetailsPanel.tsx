@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import { useMemo } from 'react';
 import RelationshipExplorer from '@/components/explorer/RelationshipExplorer';
 import { useFamilyTreeSnapshot } from '@/state';
@@ -9,7 +10,7 @@ const InfoRow = ({ label, value }: { label: string; value?: string | null }) => 
   </div>
 );
 
-export const DetailsPanel = () => {
+const PanelContent = () => {
   const snapshot = useFamilyTreeSnapshot();
   const focusPerson = useMemo(() => {
     if (!snapshot.focusPersonId) {
@@ -19,7 +20,7 @@ export const DetailsPanel = () => {
   }, [snapshot.focusPersonId, snapshot.people]);
 
   return (
-    <aside className="hidden w-full max-w-md flex-col border-l border-slate-800/60 bg-slate-950/80 backdrop-blur xl:flex">
+    <>
       <div className="border-b border-slate-800/60 px-6 py-5">
         <h2 className="text-base font-semibold text-slate-100">Relationship Details</h2>
         <p className="mt-1 text-sm text-slate-400">
@@ -56,6 +57,37 @@ export const DetailsPanel = () => {
         )}
         <RelationshipExplorer />
       </div>
+    </>
+  );
+};
+
+interface DetailsPanelProps {
+  variant?: 'desktop' | 'mobile';
+  className?: string;
+}
+
+export const DetailsPanel = ({ variant = 'desktop', className }: DetailsPanelProps) => {
+  if (variant === 'mobile') {
+    return (
+      <div
+        className={clsx(
+          'flex h-full flex-1 flex-col overflow-hidden rounded-2xl border border-slate-800/70 bg-slate-950/95 shadow-2xl shadow-slate-950/40 backdrop-blur',
+          className
+        )}
+      >
+        <PanelContent />
+      </div>
+    );
+  }
+
+  return (
+    <aside
+      className={clsx(
+        'hidden w-full max-w-md flex-col border-l border-slate-800/60 bg-slate-950/80 backdrop-blur xl:flex',
+        className
+      )}
+    >
+      <PanelContent />
     </aside>
   );
 };

@@ -4,7 +4,11 @@ const placeholderAction = () => {
   console.info('Action not yet implemented.');
 };
 
-export const AppHeader = () => {
+interface AppHeaderProps {
+  onAddPerson?: () => void;
+}
+
+export const AppHeader = ({ onAddPerson }: AppHeaderProps) => {
   const totalPeople = useFamilyTreeStore((state) => Object.keys(state.snapshot.people).length);
 
   return (
@@ -30,7 +34,7 @@ export const AppHeader = () => {
         </button>
         <button
           type="button"
-          onClick={placeholderAction}
+          onClick={onAddPerson ?? placeholderAction}
           className="rounded-md bg-brand-500 px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand-400"
         >
           Add Person
